@@ -34,10 +34,8 @@ BROAD_AGENT = "drc_pattern_forensics"
 _SCHEMA_KEYS = {"message_type", "agent", "round", "region", "evidence", "confidence",
                 "vote", "depends_on_agents", "rationale", "rule_type", "quotes"}
 _VERDICTS = {"hotspot", "not_hotspot", "abstain"}
-DEFAULT_MODEL = os.environ.get(
-    "LG_VLM_MODEL",
-    str(Path("~/.cache/modelscope/hub/models/mlx-community/Qwen2___5-VL-7B-Instruct-4bit").expanduser()),
-)
+_PAPER_MODEL = str(Path("~/.cache/modelscope/hub/models/mlx-community/Qwen2___5-VL-7B-Instruct-4bit").expanduser())
+DEFAULT_MODEL = os.environ.get("LG_VLM_MODEL", _PAPER_MODEL)
 
 
 # ---------------------------------------------------------------------------
@@ -45,9 +43,23 @@ DEFAULT_MODEL = os.environ.get(
 # ---------------------------------------------------------------------------
 
 
+
+RESTART_EXIT_CODE = 75   # driver wrappers relaunch on this code; caches make the relaunch resume
+
+
+def _is_degenerate(text: str) -> bool:
+    """True for the NaN-logit failure mode: no JSON brace and a single repeated character."""
+    t = text.strip()
+    if not t:
+        return True
+    return "{" not in t and len(set(t[:64])) <= 2
+
+
 class LocalVLM:
     def __init__(self, model_id: str = DEFAULT_MODEL):
         self.model_id = model_id
+        self.n_degenerate = 0
+        self.n_gen = 0
         self._loaded = False
 
     def _ensure(self):
@@ -67,9 +79,29 @@ class LocalVLM:
         from mlx_vlm.prompt_utils import apply_chat_template
         full = f"{system}\n\n{user}"
         prompt = apply_chat_template(self._proc, self._cfg, full, num_images=1)
-        out = generate(self._model, self._proc, prompt, image=[str(image)],
-                       max_tokens=max_tokens, temperature=temperature, verbose=False)
-        return out.text if hasattr(out, "text") else str(out)
+        cap = int(os.environ.get("LG_MAX_GEN_PER_PROC", "0"))
+        if cap and self.n_gen >= cap:
+            # Pre-emptive restart: the Qwen3-VL failure below sets in after ~40-50 generations in one
+            # process and is NOT cleared by mx.clear_cache() or reloading the weights in-process, but a
+            # fresh process is clean. Everything generated so far is cached, so the driver resumes.
+            print(f"[vlm_local] generation cap {cap} reached; exiting for restart", flush=True)
+            os._exit(RESTART_EXIT_CODE)
+        for attempt in range(2):
+            out = generate(self._model, self._proc, prompt, image=[str(image)],
+                           max_tokens=max_tokens, temperature=temperature, verbose=False)
+            self.n_gen += 1
+            text = out.text if hasattr(out, "text") else str(out)
+            if not _is_degenerate(text):
+                return text
+            # Intermittent NaN-logit failure seen with Qwen3-VL under mlx-vlm 0.6.3 / mlx 0.31.2 (output
+            # is a run of '!' = token 0). Never observed for the paper model.
+            self.n_degenerate += 1
+            print(f"[vlm_local] degenerate output (attempt {attempt + 1})", flush=True)
+            if os.environ.get("LG_RESTART_ON_DEGENERATE"):
+                os._exit(RESTART_EXIT_CODE)              # nothing cached for this call → clean re-sample
+            import mlx.core as mx
+            mx.clear_cache()
+        return text
 
 
 # ---------------------------------------------------------------------------
@@ -218,8 +250,11 @@ class VisualCaller:
         user = build_user_text(payload)
         # cache key: identity of THIS call (agent distinguishes A2's 4 same-image slots;
         # last_errors in user_text distinguishes retries → fresh sample, no infinite-fail loop)
+        # Non-paper models get their name folded into the key so caches of different models
+        # can never collide; the paper model keeps the original key (existing caches stay valid).
+        mtag = "" if self.vlm.model_id == _PAPER_MODEL else f"|model={Path(self.vlm.model_id).name}"
         key = hashlib.sha256(
-            f"{self.arm}|{self.pid}|{agent}|{system}|{user}|{image}".encode("utf-8")
+            f"{self.arm}|{self.pid}|{agent}|{system}|{user}|{image}{mtag}".encode("utf-8")
         ).hexdigest()[:32]
         f = self.cache_dir / f"{self.arm}_{self.pid}_{agent}_{key}.json"
         if f.exists():
@@ -228,6 +263,9 @@ class VisualCaller:
         try:
             raw = self.vlm.generate(system, user, image, temperature=self.temperature,
                                     max_tokens=self.max_tokens)
+            if os.environ.get("LG_RAW_DUMP"):                # debug aid: keep the raw completion
+                self.cache_dir.mkdir(parents=True, exist_ok=True)
+                f.with_suffix(".raw.txt").write_text(raw)
             msg = _extract_json_object(raw)
             if not isinstance(msg, dict):
                 raise ValueError("non-dict JSON")

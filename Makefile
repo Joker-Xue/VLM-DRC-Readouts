@@ -1,29 +1,26 @@
-PY ?= python
-RUN := experiments/results/corrected_debate_20260922_v3_n2000
+PY ?= python3
 
-.PHONY: reproduce data test metrics figures check clean
+.PHONY: reproduce data test numbers figures check clean
 
-reproduce: data test metrics figures check
+reproduce: test numbers figures check
 
-data: $(RUN)/per_region.json
-
-$(RUN)/per_region.json: $(RUN)/per_region.json.gz
-	gunzip -k -f $<
+data:
+	@for f in experiments/results/corrected_debate_*/per_region.json.gz; do \
+		gunzip -k -f "$$f"; \
+	done
 
 test:
-	$(PY) -m pytest -q experiments/tests experiments/agents/test_protocol.py
+	PYTHONPATH=. $(PY) -m pytest -q experiments/tests/test_audited_debate.py experiments/tests/test_audited_debate_cuda.py
 
-metrics: data
-	mkdir -p outputs
-	$(PY) -m experiments.eval.audited_paper_metrics --out outputs/recomputed-metrics.json --bootstrap 3000
-	$(PY) -m experiments.eval.eval_corrected_debate --run $(RUN) --out outputs/corrected-debate-evaluation.json --bootstrap 3000
+numbers:
+	PYTHONPATH=. $(PY) paper/todaes/make_numbers.py
 
-figures: metrics
-	PYTHONPATH=. $(PY) figures/plot_paper_figures.py
-	$(PY) figures/plot_corrected_debate.py
+figures:
+	PYTHONPATH=. $(PY) paper/todaes/make_figures.py
 
-check:
+check: numbers figures
+	PYTHONPATH=. $(PY) paper/todaes/check_numbers.py --self-test
 	$(PY) scripts/check_reproduction.py
 
 clean:
-	rm -rf outputs figures/out $(RUN)/per_region.json
+	rm -rf paper/todaes/manuscript/numbers.tex paper/todaes/manuscript/figures experiments/results/corrected_debate_*/per_region.json

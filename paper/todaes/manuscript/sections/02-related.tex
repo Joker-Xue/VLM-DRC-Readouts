@@ -1,0 +1,49 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Learned DRC and routability prediction} RouteNet~\cite{xie2018routenet} and the
+CircuitNet benchmark~\cite{chai2022circuitnet} provide a reproducible basis for learned routability
+and hotspot prediction; later work improves the predictor with Inception-based U-Nets~\cite{li2024inception}
+or graph networks with pin-accessibility features~\cite{baek2022pin}. These studies report pixel- or
+tile-level results under their own protocols. Recent work in this journal predicts DRC hotspots at
+the placement stage with serial graph--CNN models~\cite{lin2024serial} and with graph networks for
+mixed-size designs~\cite{lin2025mixedsize}, and generative models now produce congestion and DRC maps
+together with a spatial uncertainty estimate on CircuitNet~\cite{thorat2026cldroute}. We hold the
+predictor fixed (and retrain it only for the transfer study) because our question concerns what an
+additional reader contributes, not which CNN is best; a stronger predictor would make that question
+harder for the reader, not easier.
+
+\paragraph{Language and vision-language models in EDA} ChatEDA~\cite{wu2024chateda} orchestrates EDA
+tools with a large language model (LLM) agent; surveys map LLM use across the design flow~\cite{pan2025survey} and toward
+autonomous agentic design~\cite{zang2025agentic}. Multi-agent collaboration~\cite{wu2025edaid} and
+multimodal physical-design assistance~\cite{tsai2025multimodal} bring VLMs closer to layout evidence.
+A critical review in this journal organises LLM-for-EDA work into code generation, verification,
+knowledge retrieval and optimisation, and asks which of its promise is substantive~\cite{he2025mirage}.
+Evaluations that test models against measurable references are less favourable than demonstrations:
+on an agentic physical-design benchmark, current LLMs and VLMs answer conceptual questions well but
+remain limited in tool-grounded execution and long multi-stage tasks~\cite{li2026pdagent}; general
+VLMs fall well short of a fine-tuned model on analogue-layout questions~\cite{chiari2026theia}; and
+multimodal models that triage lithography defects reliably do not carry that ability into
+localisation and cause analysis~\cite{ji2026ldubench}. Where VLMs help in physical design, they
+have so far done so as proposal generators inside an optimisation loop that scores every
+proposal~\cite{uchendu2026veoplace}, not as independent judges. Our setting is narrower than
+these: per-region scoring of rendered features beside a learned predictor that provides a strong
+and measurable reference, which lets us ask whether the reader adds information rather than whether
+it can perform the task at all.
+
+\paragraph{Debate, self-consistency and their controls} Multi-agent debate was proposed to improve
+factuality and reasoning by exchanging and revising answers~\cite{du2024debate,liang2024divergent}.
+Evaluations under comparable budgets are less favourable: debate strategies often fail to beat
+self-consistency without careful tuning~\cite{smit2024mad}, a single well-prompted agent approaches the
+best discussion methods~\cite{wang2024rethinking}, and intrinsic self-correction without external
+feedback can degrade accuracy~\cite{huang2024selfcorrect}. Failure analyses point to conformity and
+sycophancy~\cite{wynn2025talk,yao2025sycophancy,zhang2024social}; training-based alternatives learn to
+collaborate~\cite{park2025maporl,liu2025marl}, which we do not evaluate. Self-consistency~\cite{wang2023selfconsistency}
+aggregates stochastic samples of one frozen model and differs from training-time ensembles~\cite{dietterich2000ensemble,lakshminarayanan2017deep,mienye2025ensemble};
+our debate control compares communication with exactly this kind of aggregation and with
+non-communicating revision.
+
+\paragraph{Calibration and selective prediction} Modern networks are often miscalibrated~\cite{guo2017calibration},
+and selective classification studies performance when uncertain predictions are deferred~\cite{geifman2017selective}.
+We use both to define the reference the VLM must beat and the deployment question of
+Section~\ref{sec:q3}.

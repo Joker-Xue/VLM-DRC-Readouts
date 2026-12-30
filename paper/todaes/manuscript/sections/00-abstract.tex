@@ -1,0 +1,16 @@
+Vision-language models (VLMs) can inspect rendered physical-design feature maps and estimate
+design-rule-check (DRC) hotspot risk, motivating hybrid workflows that place a VLM beside a learned
+predictor. Whether such a reader contributes information beyond the convolutional network (CNN) it
+accompanies has lacked a de-confounded test. We introduce a controlled evaluation protocol on
+CircuitNet-N28 that pairs four 7--12B VLM families against a cross-fitted calibrated RouteNet across
+CNN-independent, deployable random, and CNN-candidate region populations, under both official and
+family-transferred CNNs, in matched-control multi-agent debate whose branches differ only in peer
+visibility, and under fixed-budget selective review. No VLM readout approaches RouteNet in
+standalone ranking on CNN-independent regions (best ROC-AUC \ETwoQwenThreeEIbSeRoc{} versus
+\EIbCnnRoc) or recovers
+sub-threshold CNN misses, which RouteNet's own score already separates with AUC \EIaCnnAuc.
+Cross-fitted fusion changes ROC-AUC by less than 0.002 across all four families and transferred
+CNNs. In full-precision multi-agent debate across all four families, peer communication never
+improves ranking or selective risk over non-communicating revision. Conversely, cross-fitted CNN
+calibration yields an immediately deployable triage rule: reviewing the 10\% most uncertain regions
+eliminates roughly nine in ten errors, with no further gain from VLM consultation.

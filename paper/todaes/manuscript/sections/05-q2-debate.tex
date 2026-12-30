@@ -1,0 +1,159 @@
+\section{Q2: Does Communication Among VLM Agents Help?}
+\label{sec:q2}
+
+Multi-agent debate is often credited with gains that, under matched budgets, are equally
+explained by aggregating more samples~\cite{smit2024mad,wang2024rethinking,huang2024selfcorrect}.
+We therefore test communication itself, holding everything else fixed.
+
+\subsection{Matched-Control Protocol}
+\label{sec:debate-protocol}
+
+Four agents assess the same CNN-argmax region in two configurations: homogeneous (H; every agent
+sees the broad view of Section~\ref{sec:readers}) and heterogeneous (X; each agent sees a role
+subset of the channels: congestion overflow, wiring demand, all channels plus the CNN map, or
+macro and cell density). Round~1 is independent. Two branches then continue from the identical
+round-1 messages for two more rounds: in the \emph{peer} branch an agent sees every agent's earlier
+reports, in the \emph{own} branch only its own. Both branches always run all three rounds, so they
+share the first-round evidence, the number of rounds and calls, the prompt and the decoding
+settings (temperature 0.7, top-$p$ 1, at most 384 tokens), and differ only in whether peer reports
+are visible. Each call's seed is a hash of the region, configuration, agent, round and attempt.
+Outputs are typed JSON (vote, $p_{\text{hotspot}}$, rationale, attributions) validated against the
+visible history; invalid outputs are retried up to twice (three total attempts) and otherwise
+recorded as explicit abstentions. The protocol version, prompts, runner and model files were hashed in a manifest before
+the main run, and the peer-minus-own difference at the fixed final round was designated as the
+primary contrast. Two non-communicating references come from the same run: a single draw and the
+mean of the four independent round-1 probabilities.
+
+\subsection{Results with the Primary Reader}
+\label{sec:debate-qwen25}
+
+Table~\ref{tab:debate} reports the 2,000 regions (\DebNpos{} hotspots) for Qwen2.5-VL-7B in
+\texttt{bfloat16}. Communication did not improve ranking or selective risk over revision without it
+in either configuration: $\Delta$ROC-AUC is \DebHPeerMinusOwnRocCI{} in H and
+\DebXPeerMinusOwnRocCI{} in X, and $\Delta$AURC is \DebHPeerMinusOwnAurcCI{} and
+\DebXPeerMinusOwnAurcCI{} (all four intervals include zero). Communication substantially worsened
+calibration in both configurations (ECE \DebHPeerMinusOwnEceCI{} in H, \DebXPeerMinusOwnEceCI{} in
+X) and raised the share of hotspot decisions (H: \DebHOwnFlag{} to \DebHPeerFlag; X: \DebXOwnFlag{}
+to \DebXPeerFlag) without a matching gain in ranking. These intervals are nominal and unadjusted for
+the three metrics. The gain over a single draw came from aggregating the four independent
+first-round judgments (ROC-AUC \DebHSingleRoc{} to \DebHRoundOneRoc{} in H; \DebXSingleRoc{} to
+\DebXRoundOneRoc{} in X), which non-communicating revision retained (\DebHOwnRoc{} and \DebXOwnRoc).
+Output validity was high: of 40,000 logical messages per configuration, \DebHFallback{} (H) and
+\DebXFallback{} (X) fell back to an abstention after three invalid attempts.
+
+\begin{table}[t]
+\caption{Matched-control debate, Qwen2.5-VL-7B (\texttt{bfloat16}), 2,000 CNN-argmax test
+regions (raw RouteNet peak row included for reference). Bracketed intervals in text: paired region
+bootstrap ($B=3{,}000$) of peer minus own.}
+\label{tab:debate}
+\begin{tabular}{llcccc}
+\toprule
+Config. & Readout & ROC-AUC & ECE & AURC & Hotspot rate \\
+\midrule
+CNN & RouteNet raw peak & \DebCnnRoc & \DebCnnEce & \DebCnnAurc & \DebCnnFlag \\
+\midrule
+\multirow{4}{*}{H} & single draw & \DebHSingleRoc & \DebHSingleEce & \DebHSingleAurc & \DebHSingleFlag \\
+ & round-1 mean & \DebHRoundOneRoc & \DebHRoundOneEce & \DebHRoundOneAurc & \DebHRoundOneFlag \\
+ & own (no communication) & \DebHOwnRoc & \DebHOwnEce & \DebHOwnAurc & \DebHOwnFlag \\
+ & peer (communication) & \DebHPeerRoc & \DebHPeerEce & \DebHPeerAurc & \DebHPeerFlag \\
+\midrule
+\multirow{4}{*}{X} & single draw & \DebXSingleRoc & \DebXSingleEce & \DebXSingleAurc & \DebXSingleFlag \\
+ & round-1 mean & \DebXRoundOneRoc & \DebXRoundOneEce & \DebXRoundOneAurc & \DebXRoundOneFlag \\
+ & own (no communication) & \DebXOwnRoc & \DebXOwnEce & \DebXOwnAurc & \DebXOwnFlag \\
+ & peer (communication) & \DebXPeerRoc & \DebXPeerEce & \DebXPeerAurc & \DebXPeerFlag \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Replication Across Model Families}
+\label{sec:debate-families}
+
+The same protocol, unchanged and at the same size ($n=2{,}000$), was run in \texttt{bfloat16} for
+all four model families (Table~\ref{tab:debatefam} and Figure~\ref{fig:q2}). Across all eight family-by-configuration
+contrasts, peer visibility never produces a positive communication gain in ranking or selective
+risk: every interval either includes zero (Qwen2.5-VL-7B, InternVL3-9B) or significantly favours
+non-communicating revision (Gemma-3-12B, Qwen3-VL-8B), while hotspot decision rates rise in every
+test.
+
+\paragraph{Qwen3-VL-8B} On these CNN-argmax candidates, which select RouteNet's strongest spatial
+peaks (where raw RouteNet itself reaches ROC-AUC \DebCnnRoc), Qwen3-VL-8B is by far the strongest
+visual reader: a single draw reaches ROC-AUC \DebQwenThreeHSingleRoc{} (H) and
+\DebQwenThreeXSingleRoc{} (X), averaging the four independent first-round judgments raises this to
+\DebQwenThreeHRoundOneRoc{} and \DebQwenThreeXRoundOneRoc, and \DebQwenThreeHFallback{} (H) and
+\DebQwenThreeXFallback{} (X) of 40,000 logical messages require fallback abstentions after three
+attempts. Non-communicating revision preserves this
+discrimination (\DebQwenThreeHOwnRoc{} and \DebQwenThreeXOwnRoc, still well below RouteNet's
+\DebCnnRoc), whereas peer visibility
+significantly lowers ROC-AUC (H \DebQwenThreeHPeerMinusOwnRocCI; X \DebQwenThreeXPeerMinusOwnRocCI)
+and worsens AURC (H \DebQwenThreeHPeerMinusOwnAurcCI; X \DebQwenThreeXPeerMinusOwnAurcCI), while
+raising the hotspot rate from \DebQwenThreeHOwnFlag{} to \DebQwenThreeHPeerFlag{} (H) and from
+\DebQwenThreeXOwnFlag{} to \DebQwenThreeXPeerFlag{} (X). In H, ECE also worsens
+(\DebQwenThreeHPeerMinusOwnEceCI). In X, ECE falls (\DebQwenThreeXPeerMinusOwnEceCI) because the
+non-communicating branch almost never crosses 0.5 (hotspot rate \DebQwenThreeXOwnFlag{} against
+the 0.352 candidate base rate), so peer-driven upward shifts move mean scores closer to prevalence
+even as both ranking and selective risk degrade. The failure of communication is therefore not an
+artefact of weak base perception, 4-bit quantisation, or fallback abstentions.
+
+\paragraph{Gemma-3-12B and InternVL3-9B} In Gemma-3-12B, peer visibility significantly lowers
+ROC-AUC (H \DebGemmaHPeerMinusOwnRocCI; X \DebGemmaXPeerMinusOwnRocCI) and raises AURC (H
+\DebGemmaHPeerMinusOwnAurcCI; X \DebGemmaXPeerMinusOwnAurcCI), with \DebGemmaHFallback{} (H) and
+\DebGemmaXFallback{} (X) fallback abstentions per 40,000 messages. In InternVL3-9B, full precision
+gives a null on ranking and selective risk (H: $\Delta$ROC \DebInternVLHPeerMinusOwnRocCI,
+$\Delta$AURC \DebInternVLHPeerMinusOwnAurcCI; X: $\Delta$ROC \DebInternVLXPeerMinusOwnRocCI,
+$\Delta$AURC \DebInternVLXPeerMinusOwnAurcCI), while raising hotspot rates from
+\DebInternVLHOwnFlag{} to \DebInternVLHPeerFlag{} (H) and from \DebInternVLXOwnFlag{} to
+\DebInternVLXPeerFlag{} (X), with \DebInternVLHFallback{} and \DebInternVLXFallback{} fallbacks.
+
+\paragraph{Quantisation and runtime sensitivity}{\emergencystretch=1.5em To separate protocol effects from quantisation
+and runtime, we pair the CUDA \texttt{bfloat16} runs against the three completed 4-bit MLX runs
+($n=2{,}000$ identical regions each) for Qwen2.5-VL-7B, InternVL3-9B and Gemma-3-12B. Neither
+stack yields a positive communication gain in any contrast. Under 4-bit MLX, $\Delta$ROC is
+\DebMlxQwenTwoFiveHPeerMinusOwnRocCI{} (H) and \DebMlxQwenTwoFiveXPeerMinusOwnRocCI{} (X) for
+Qwen2.5-VL-7B, \DebMlxInternVLHPeerMinusOwnRocCI{} (H) and \DebMlxInternVLXPeerMinusOwnRocCI{} (X)
+for InternVL3-9B, and \DebMlxGemmaHPeerMinusOwnRocCI{} (H) and \DebMlxGemmaXPeerMinusOwnRocCI{}
+(X) for Gemma-3-12B. Full precision removes a model-specific quantisation artefact in
+InternVL3-9B: in 4-bit MLX it almost never assigned $p_{\text{hotspot}}\ge 0.5$ (hotspot rate
+\DebMlxInternVLHOwnFlag{} to \DebMlxInternVLHPeerFlag{} in H, ECE
+\DebMlxInternVLHOwnEce--\DebMlxInternVLHPeerEce) and showed a sharp ranking loss under
+communication, whereas \texttt{bfloat16} restores active hotspot decisions, shifts ECE by
+\DebPrecInternVLXOwnDEce{} to \DebPrecInternVLXPeerDEce{} across branches and configurations, and
+brings $\Delta$ROC to zero (paired effect difference \DebPrecInternVLHEffDRocCI{} in H and
+\DebPrecInternVLXEffDRocCI{} in X). For Qwen2.5-VL-7B, H $\Delta$ROC shifts from negative in 4-bit
+MLX to null in \texttt{bfloat16} (effect difference \DebPrecQwenTwoFiveHEffDRocCI) while the
+calibration penalty persists on both stacks. For Gemma-3-12B, the negative $\Delta$ROC replicates
+across stacks (effect difference \DebPrecGemmaHEffDRocCI{} in H and \DebPrecGemmaXEffDRocCI{} in
+X).\par}
+
+\begin{table}[t]
+\caption{Communication effect across four VLM families in \texttt{bfloat16}: peer (communication)
+minus own (no communication) at the fixed final round, 2,000 CNN-argmax regions per family. Paired
+region bootstrap ($B=3{,}000$); negative $\Delta$ROC and positive $\Delta$ECE or $\Delta$AURC
+mean communication hurt.}
+\label{tab:debatefam}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccc}
+\toprule
+Family & Cfg. & Own ROC & Peer ROC & $\Delta$ROC-AUC & $\Delta$ECE & $\Delta$AURC \\
+\midrule
+\multirow{2}{*}{Qwen2.5-VL-7B} & H & \DebHOwnRoc & \DebHPeerRoc & \DebHPeerMinusOwnRocCI & \DebHPeerMinusOwnEceCI & \DebHPeerMinusOwnAurcCI \\
+ & X & \DebXOwnRoc & \DebXPeerRoc & \DebXPeerMinusOwnRocCI & \DebXPeerMinusOwnEceCI & \DebXPeerMinusOwnAurcCI \\
+\multirow{2}{*}{InternVL3-9B} & H & \DebInternVLHOwnRoc & \DebInternVLHPeerRoc & \DebInternVLHPeerMinusOwnRocCI & \DebInternVLHPeerMinusOwnEceCI & \DebInternVLHPeerMinusOwnAurcCI \\
+ & X & \DebInternVLXOwnRoc & \DebInternVLXPeerRoc & \DebInternVLXPeerMinusOwnRocCI & \DebInternVLXPeerMinusOwnEceCI & \DebInternVLXPeerMinusOwnAurcCI \\
+\multirow{2}{*}{Gemma-3-12B} & H & \DebGemmaHOwnRoc & \DebGemmaHPeerRoc & \DebGemmaHPeerMinusOwnRocCI & \DebGemmaHPeerMinusOwnEceCI & \DebGemmaHPeerMinusOwnAurcCI \\
+ & X & \DebGemmaXOwnRoc & \DebGemmaXPeerRoc & \DebGemmaXPeerMinusOwnRocCI & \DebGemmaXPeerMinusOwnEceCI & \DebGemmaXPeerMinusOwnAurcCI \\
+\multirow{2}{*}{Qwen3-VL-8B} & H & \DebQwenThreeHOwnRoc & \DebQwenThreeHPeerRoc & \DebQwenThreeHPeerMinusOwnRocCI & \DebQwenThreeHPeerMinusOwnEceCI & \DebQwenThreeHPeerMinusOwnAurcCI \\
+ & X & \DebQwenThreeXOwnRoc & \DebQwenThreeXPeerRoc & \DebQwenThreeXPeerMinusOwnRocCI & \DebQwenThreeXPeerMinusOwnEceCI & \DebQwenThreeXPeerMinusOwnAurcCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_q2_debate.pdf}
+\caption{Matched-control multi-agent debate across VLM families ($n=2{,}000$ CNN-argmax regions per
+family). (a)~ROC-AUC trajectory in \texttt{bfloat16} from a single draw to the independent round-1
+mean, non-communicating revision (\emph{own}), and peer-visible debate (\emph{peer}). (b)~Primary
+communication contrast ($\Delta$ROC-AUC, peer minus own, 95\% paired bootstrap intervals) comparing
+\texttt{bfloat16} CUDA runs against completed 4-bit MLX runs.}
+\label{fig:q2}
+\end{figure}

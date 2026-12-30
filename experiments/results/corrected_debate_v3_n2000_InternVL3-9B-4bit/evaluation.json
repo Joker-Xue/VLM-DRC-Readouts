@@ -1,0 +1,390 @@
+{
+  "run": "experiments/results/corrected_debate_v3_n2000_InternVL3-9B-4bit",
+  "manifest_sha256": "c4989003eb6962d273b8ec35571667025f6a23d06412d707c3b5de919e3d322c",
+  "per_region_sha256": "f8e3db7caafefa8dfcb0f134e787886b04c72665e5bb4d57d01e653f8faf8afe",
+  "n": 2000,
+  "positives": 704,
+  "interpretation": "Fixed own-history versus peer-history is the prespecified communication comparison. Early stopping is an operational secondary readout. Nominal region-bootstrap intervals do not capture dependence across designs or model/runtime configurations.",
+  "configurations": {
+    "H": {
+      "readouts": {
+        "single": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5610296761012906,
+          "ap": 0.3982414319336017,
+          "ece": 0.22570000000000195,
+          "ece_sensitivity": {
+            "5": 0.22515000000000196,
+            "10": 0.22570000000000195,
+            "15": 0.22570000000000184,
+            "20": 0.2260000000000018
+          },
+          "brier": 0.27478499999999995,
+          "nll": 0.8127845276104408,
+          "aurc": 0.3270662345349559,
+          "r80": 0.321875,
+          "score_hit": 0.65,
+          "score_flag": 0.011,
+          "hit": 0.6495,
+          "flag": 0.0095,
+          "abstain": 0.002,
+          "decision_score_disagreements": 3
+        },
+        "r1": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6145668928872055,
+          "ap": 0.4263806875270144,
+          "ece": 0.21800625000000057,
+          "ece_sensitivity": {
+            "5": 0.2178812500000005,
+            "10": 0.21800625000000057,
+            "15": 0.21788125000000072,
+            "20": 0.21800625000000098
+          },
+          "brier": 0.271823046875,
+          "nll": 0.791802063516814,
+          "aurc": 0.2774757508356426,
+          "r80": 0.325625,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0005,
+          "decision_score_disagreements": 0
+        },
+        "own_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6227092978395061,
+          "ap": 0.43465260113899473,
+          "ece": 0.22523625000000042,
+          "ece_sensitivity": {
+            "5": 0.2252362499999999,
+            "10": 0.22523625000000042,
+            "15": 0.2259112500000002,
+            "20": 0.22689875000000068
+          },
+          "brier": 0.275065353125,
+          "nll": 0.8075260397650519,
+          "aurc": 0.270392943595933,
+          "r80": 0.323125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0005,
+          "decision_score_disagreements": 0
+        },
+        "peer_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5552103061868687,
+          "ap": 0.39732738115255156,
+          "ece": 0.2502125000000007,
+          "ece_sensitivity": {
+            "5": 0.2491125000000003,
+            "10": 0.2502125000000007,
+            "15": 0.25077500000000036,
+            "20": 0.2522625000000006
+          },
+          "brier": 0.28880875000000006,
+          "nll": 0.8800766142620912,
+          "aurc": 0.3193846307219074,
+          "r80": 0.326875,
+          "score_hit": 0.6495,
+          "score_flag": 0.0105,
+          "hit": 0.6495,
+          "flag": 0.0105,
+          "abstain": 0.0055,
+          "decision_score_disagreements": 0
+        },
+        "own_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6145433282477554,
+          "ap": 0.42621875906558937,
+          "ece": 0.21805625000000053,
+          "ece_sensitivity": {
+            "5": 0.2179312500000005,
+            "10": 0.21805625000000053,
+            "15": 0.21793125000000071,
+            "20": 0.218056250000001
+          },
+          "brier": 0.271874921875,
+          "nll": 0.7919158371734197,
+          "aurc": 0.2774809431756198,
+          "r80": 0.325625,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0005,
+          "decision_score_disagreements": 0
+        },
+        "peer_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6139991494809203,
+          "ap": 0.42556730443877955,
+          "ece": 0.21813750000000054,
+          "ece_sensitivity": {
+            "5": 0.21801250000000047,
+            "10": 0.21813750000000054,
+            "15": 0.21801250000000072,
+            "20": 0.21813750000000098
+          },
+          "brier": 0.27199828125,
+          "nll": 0.7923118110560717,
+          "aurc": 0.27772773324643857,
+          "r80": 0.32625,
+          "score_hit": 0.6475,
+          "score_flag": 0.0005,
+          "hit": 0.6475,
+          "flag": 0.0005,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        }
+      },
+      "provenance": {
+        "logical_messages": 40000,
+        "generation_attempt_records": 40145,
+        "messages_with_retry": 140,
+        "fallback_messages": 2
+      },
+      "paired_bootstrap": {
+        "peer_fixed_minus_own_fixed": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            -0.09292562119696002,
+            -0.04101138798348993
+          ],
+          "ece_ci": [
+            0.02184584375000029,
+            0.03120787500000023
+          ],
+          "aurc_ci": [
+            0.02824663589354053,
+            0.07076454798205545
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 0,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        },
+        "peer_early_minus_own_early": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            -0.001710094805896456,
+            0.0
+          ],
+          "ece_ci": [
+            0.0,
+            0.00023125000000001616
+          ],
+          "aurc_ci": [
+            0.0,
+            0.0006300358770979759
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 0,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        }
+      }
+    },
+    "X": {
+      "readouts": {
+        "single": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5574538790684624,
+          "ap": 0.38907438328817023,
+          "ece": 0.23275000000000187,
+          "ece_sensitivity": {
+            "5": 0.23275000000000187,
+            "10": 0.23275000000000187,
+            "15": 0.2334000000000018,
+            "20": 0.23340000000000186
+          },
+          "brier": 0.279645,
+          "nll": 0.8245699463017159,
+          "aurc": 0.3336931923274774,
+          "r80": 0.32375,
+          "score_hit": 0.641,
+          "score_flag": 0.017,
+          "hit": 0.641,
+          "flag": 0.015,
+          "abstain": 0.003,
+          "decision_score_disagreements": 4
+        },
+        "r1": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6178270333543772,
+          "ap": 0.43395435284525347,
+          "ece": 0.20723750000000027,
+          "ece_sensitivity": {
+            "5": 0.20720000000000025,
+            "10": 0.20723750000000027,
+            "15": 0.20720000000000038,
+            "20": 0.20723750000000055
+          },
+          "brier": 0.26579015625,
+          "nll": 0.7701784539084031,
+          "aurc": 0.26749167675597013,
+          "r80": 0.31625,
+          "score_hit": 0.6475,
+          "score_flag": 0.0015,
+          "hit": 0.6485,
+          "flag": 0.0005,
+          "abstain": 0.002,
+          "decision_score_disagreements": 2
+        },
+        "own_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6077161589856902,
+          "ap": 0.4283244869426141,
+          "ece": 0.21123625000000043,
+          "ece_sensitivity": {
+            "5": 0.21123625000000018,
+            "10": 0.21123625000000043,
+            "15": 0.2115362500000005,
+            "20": 0.2119987500000007
+          },
+          "brier": 0.268517321875,
+          "nll": 0.7833372728397978,
+          "aurc": 0.2780101056658548,
+          "r80": 0.320625,
+          "score_hit": 0.6485,
+          "score_flag": 0.0015,
+          "hit": 0.6485,
+          "flag": 0.0005,
+          "abstain": 0.002,
+          "decision_score_disagreements": 2
+        },
+        "peer_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5455044148078002,
+          "ap": 0.38522591159450353,
+          "ece": 0.24595625000000093,
+          "ece_sensitivity": {
+            "5": 0.24440625000000057,
+            "10": 0.24595625000000093,
+            "15": 0.24638125000000052,
+            "20": 0.2463812500000008
+          },
+          "brier": 0.287661784375,
+          "nll": 0.8716400297553478,
+          "aurc": 0.32239193661690924,
+          "r80": 0.3275,
+          "score_hit": 0.645,
+          "score_flag": 0.011,
+          "hit": 0.646,
+          "flag": 0.012,
+          "abstain": 0.0125,
+          "decision_score_disagreements": 2
+        },
+        "own_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.61782867739899,
+          "ap": 0.4341910952694959,
+          "ece": 0.20721875000000026,
+          "ece_sensitivity": {
+            "5": 0.20721875000000026,
+            "10": 0.20721875000000026,
+            "15": 0.20721875000000037,
+            "20": 0.20721875000000056
+          },
+          "brier": 0.26577242187499994,
+          "nll": 0.7701429350145197,
+          "aurc": 0.2674906763806573,
+          "r80": 0.31625,
+          "score_hit": 0.6485,
+          "score_flag": 0.0015,
+          "hit": 0.6485,
+          "flag": 0.0005,
+          "abstain": 0.002,
+          "decision_score_disagreements": 2
+        },
+        "peer_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6178248412948933,
+          "ap": 0.4330073831482838,
+          "ece": 0.20798750000000027,
+          "ece_sensitivity": {
+            "5": 0.20722500000000024,
+            "10": 0.20798750000000027,
+            "15": 0.20798750000000035,
+            "20": 0.20798750000000055
+          },
+          "brier": 0.26616265624999996,
+          "nll": 0.7710570090753106,
+          "aurc": 0.2675534111087363,
+          "r80": 0.31625,
+          "score_hit": 0.6475,
+          "score_flag": 0.0025,
+          "hit": 0.6475,
+          "flag": 0.0025,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        }
+      },
+      "provenance": {
+        "logical_messages": 40000,
+        "generation_attempt_records": 40167,
+        "messages_with_retry": 161,
+        "fallback_messages": 2
+      },
+      "paired_bootstrap": {
+        "peer_fixed_minus_own_fixed": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            -0.08821109431986052,
+            -0.036142542278573886
+          ],
+          "ece_ci": [
+            0.030733218750000475,
+            0.04028837500000051
+          ],
+          "aurc_ci": [
+            0.02319011267459688,
+            0.06492488465867093
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 0,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        },
+        "peer_early_minus_own_early": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            -1.5344665874131303e-05,
+            0.0
+          ],
+          "ece_ci": [
+            -5.000000000002225e-05,
+            0.0014812499999999895
+          ],
+          "aurc_ci": [
+            -6.265664383164892e-10,
+            0.00018966969497569023
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 154,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        }
+      }
+    }
+  }
+}

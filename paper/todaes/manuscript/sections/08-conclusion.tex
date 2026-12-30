@@ -1,0 +1,17 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked whether a vision-language reader adds anything to a learned DRC-hotspot predictor, under
+conditions that could show it if it did: regions the CNN did not choose, a calibrated CNN
+reference, fusion tests that isolate the added reader, four VLM families, and a debate protocol
+whose only free variable is communication. On CircuitNet-N28 the answer is no. The readers rank
+far below RouteNet, do not recover the hotspots it misses, add less than 0.002 ROC-AUC when fused
+with its calibrated score, and gain nothing from communicating. The same holds beside a RouteNet retrained without the test design family, where fusion changes
+ROC-AUC by \EIIIrRevFusionDRoc. In full-precision (\texttt{bfloat16}) debate across all four
+families, communication never improved ranking or selective risk over non-communicating revision,
+and a paired 4-bit MLX check across three families confirms the same negative result. The useful
+finding is on the CNN side: calibrated by cross-fitting over design groups, its uncertainty alone
+tells an engineer where to look, and reviewing a tenth of the regions removes about nine in ten of
+its errors. We release the protocol
+and all cached outputs so that a future reader---fine-tuned, given different inputs, or applied to
+another node---can be tested against the same standard.

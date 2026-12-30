@@ -1,0 +1,390 @@
+{
+  "run": "experiments/results/corrected_debate_v3_n2000_gemma-3-12b-it-4bit",
+  "manifest_sha256": "ccf68540594bf4815747aa75dc930958fc6a35ed1dd5247f2afa147f2d58bb73",
+  "per_region_sha256": "8266678fe3484da086a84234b72e05560922ad74d78f615b998dcfabb6708254",
+  "n": 2000,
+  "positives": 704,
+  "interpretation": "Fixed own-history versus peer-history is the prespecified communication comparison. Early stopping is an operational secondary readout. Nominal region-bootstrap intervals do not capture dependence across designs or model/runtime configurations.",
+  "configurations": {
+    "H": {
+      "readouts": {
+        "single": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5112085481551627,
+          "ap": 0.35754060428921075,
+          "ece": 0.053699999999998305,
+          "ece_sensitivity": {
+            "5": 0.05229999999999894,
+            "10": 0.053699999999998305,
+            "15": 0.053699999999998235,
+            "20": 0.053699999999998235
+          },
+          "brier": 0.23015499999999994,
+          "nll": 0.6533536787936803,
+          "aurc": 0.34601316772889057,
+          "r80": 0.35625,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        },
+        "r1": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5658571390993266,
+          "ap": 0.39841185027493964,
+          "ece": 0.052737499999999556,
+          "ece_sensitivity": {
+            "5": 0.04841250000000061,
+            "10": 0.052737499999999556,
+            "15": 0.048412499999999734,
+            "20": 0.05273749999999902
+          },
+          "brier": 0.22881078124999993,
+          "nll": 0.6502887053492694,
+          "aurc": 0.3126856051619049,
+          "r80": 0.32125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        },
+        "own_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5265299479166669,
+          "ap": 0.36651609296911686,
+          "ece": 0.06600999999999971,
+          "ece_sensitivity": {
+            "5": 0.06600999999999985,
+            "10": 0.06600999999999971,
+            "15": 0.06668499999999963,
+            "20": 0.06601000000000024
+          },
+          "brier": 0.23244617499999998,
+          "nll": 0.6577191071001873,
+          "aurc": 0.33784697485897697,
+          "r80": 0.34875,
+          "score_hit": 0.64,
+          "score_flag": 0.016,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.002,
+          "decision_score_disagreements": 32
+        },
+        "peer_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5011502832140853,
+          "ap": 0.35345087514783197,
+          "ece": 0.02520624999999931,
+          "ece_sensitivity": {
+            "5": 0.02520624999999931,
+            "10": 0.02520624999999931,
+            "15": 0.04273624999999978,
+            "20": 0.049198749999999375
+          },
+          "brier": 0.23049476562500001,
+          "nll": 0.6538485062294036,
+          "aurc": 0.3570594968946144,
+          "r80": 0.358125,
+          "score_hit": 0.6475,
+          "score_flag": 0.0005,
+          "hit": 0.6475,
+          "flag": 0.0005,
+          "abstain": 0.0005,
+          "decision_score_disagreements": 0
+        },
+        "own_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5658571390993266,
+          "ap": 0.39841185027493964,
+          "ece": 0.052737499999999556,
+          "ece_sensitivity": {
+            "5": 0.04841250000000061,
+            "10": 0.052737499999999556,
+            "15": 0.048412499999999734,
+            "20": 0.05273749999999902
+          },
+          "brier": 0.22881078124999993,
+          "nll": 0.6502887053492694,
+          "aurc": 0.3126856051619049,
+          "r80": 0.32125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        },
+        "peer_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5658571390993266,
+          "ap": 0.39841185027493964,
+          "ece": 0.052737499999999556,
+          "ece_sensitivity": {
+            "5": 0.04841250000000061,
+            "10": 0.052737499999999556,
+            "15": 0.048412499999999734,
+            "20": 0.05273749999999902
+          },
+          "brier": 0.22881078124999993,
+          "nll": 0.6502887053492694,
+          "aurc": 0.3126856051619049,
+          "r80": 0.32125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        }
+      },
+      "provenance": {
+        "logical_messages": 40000,
+        "generation_attempt_records": 46582,
+        "messages_with_retry": 5936,
+        "fallback_messages": 192
+      },
+      "paired_bootstrap": {
+        "peer_fixed_minus_own_fixed": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            -0.05769246890807052,
+            0.008654379287598768
+          ],
+          "ece_ci": [
+            -0.05354528124999942,
+            -0.008322000000000813
+          ],
+          "aurc_ci": [
+            -0.011194310012926057,
+            0.0388959564410043
+          ],
+          "roc_positive_count": 204,
+          "ece_negative_count": 2980,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        },
+        "peer_early_minus_own_early": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            0.0,
+            0.0
+          ],
+          "ece_ci": [
+            0.0,
+            0.0
+          ],
+          "aurc_ci": [
+            0.0,
+            0.0
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 0,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        }
+      }
+    },
+    "X": {
+      "readouts": {
+        "single": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.5153471564604377,
+          "ap": 0.36098258056168053,
+          "ece": 0.0548749999999985,
+          "ece_sensitivity": {
+            "5": 0.052624999999999186,
+            "10": 0.0548749999999985,
+            "15": 0.05487499999999847,
+            "20": 0.05487499999999847
+          },
+          "brier": 0.2298137499999999,
+          "nll": 0.6525695801486459,
+          "aurc": 0.3401755564284211,
+          "r80": 0.3525,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        },
+        "r1": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.7112465803872055,
+          "ap": 0.5009620272932266,
+          "ece": 0.1829437499999985,
+          "ece_sensitivity": {
+            "5": 0.05521875000000232,
+            "10": 0.1829437499999985,
+            "15": 0.08635624999999957,
+            "20": 0.1829437499999985
+          },
+          "brier": 0.22368035312499998,
+          "nll": 0.6379771789496619,
+          "aurc": 0.19265541552573798,
+          "r80": 0.318125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        },
+        "own_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6884820426487093,
+          "ap": 0.48517635561449135,
+          "ece": 0.059528750000000075,
+          "ece_sensitivity": {
+            "5": 0.0595287500000002,
+            "10": 0.059528750000000075,
+            "15": 0.06375375000000036,
+            "20": 0.08165624999999922
+          },
+          "brier": 0.219796703125,
+          "nll": 0.6306802547422394,
+          "aurc": 0.20971662419213694,
+          "r80": 0.3075,
+          "score_hit": 0.65,
+          "score_flag": 0.027,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0015,
+          "decision_score_disagreements": 54
+        },
+        "peer_fixed": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.6281275208684063,
+          "ap": 0.436845914517893,
+          "ece": 0.08206999999999647,
+          "ece_sensitivity": {
+            "5": 0.0372449999999998,
+            "10": 0.08206999999999647,
+            "15": 0.05304499999999654,
+            "20": 0.08415499999999668
+          },
+          "brier": 0.22331828124999994,
+          "nll": 0.6378657603266763,
+          "aurc": 0.2560242832791689,
+          "r80": 0.316875,
+          "score_hit": 0.652,
+          "score_flag": 0.028,
+          "hit": 0.649,
+          "flag": 0.021,
+          "abstain": 0.0035,
+          "decision_score_disagreements": 14
+        },
+        "own_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.7112465803872055,
+          "ap": 0.5009620272932266,
+          "ece": 0.1829437499999985,
+          "ece_sensitivity": {
+            "5": 0.05521875000000232,
+            "10": 0.1829437499999985,
+            "15": 0.08635624999999957,
+            "20": 0.1829437499999985
+          },
+          "brier": 0.22368035312499998,
+          "nll": 0.6379771789496619,
+          "aurc": 0.19265541552573798,
+          "r80": 0.318125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        },
+        "peer_early": {
+          "n": 2000,
+          "positives": 704,
+          "roc": 0.7112465803872055,
+          "ap": 0.5009620272932266,
+          "ece": 0.1829437499999985,
+          "ece_sensitivity": {
+            "5": 0.05521875000000232,
+            "10": 0.1829437499999985,
+            "15": 0.08635624999999957,
+            "20": 0.1829437499999985
+          },
+          "brier": 0.22368035312499998,
+          "nll": 0.6379771789496619,
+          "aurc": 0.19265541552573798,
+          "r80": 0.318125,
+          "score_hit": 0.648,
+          "score_flag": 0.0,
+          "hit": 0.648,
+          "flag": 0.0,
+          "abstain": 0.0,
+          "decision_score_disagreements": 0
+        }
+      },
+      "provenance": {
+        "logical_messages": 40000,
+        "generation_attempt_records": 47632,
+        "messages_with_retry": 6309,
+        "fallback_messages": 564
+      },
+      "paired_bootstrap": {
+        "peer_fixed_minus_own_fixed": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            -0.08325776738057983,
+            -0.03836070091326444
+          ],
+          "ece_ci": [
+            -0.012632562500004135,
+            0.05657896874999635
+          ],
+          "aurc_ci": [
+            0.027157862961196044,
+            0.06032574520681272
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 316,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        },
+        "peer_early_minus_own_early": {
+          "replicates": 3000,
+          "seed": 42,
+          "difference": "B minus A",
+          "roc_ci": [
+            0.0,
+            0.0
+          ],
+          "ece_ci": [
+            0.0,
+            0.0
+          ],
+          "aurc_ci": [
+            0.0,
+            0.0
+          ],
+          "roc_positive_count": 0,
+          "ece_negative_count": 0,
+          "interpretation": "Nominal region percentile intervals; directional counts are not p-values."
+        }
+      }
+    }
+  }
+}

@@ -1,11 +1,11 @@
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 .DS_Store
-outputs/
-figures/out/
-experiments/results/corrected_debate_20260922_v3_n2000/per_region.json
-experiments/results/*/unpaired_bootstrap_vs_compare.json
+paper/todaes/manuscript/numbers.tex
+paper/todaes/manuscript/figures/
+experiments/results/corrected_debate_*/per_region.json
 data/circuitnet_n28/
 data/render_cache/
 .thirdparty/

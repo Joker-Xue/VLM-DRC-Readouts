@@ -1,0 +1,201 @@
+\section{Q1: Does a VLM Readout Carry Information Beyond the CNN?}
+\label{sec:q1}
+
+A VLM readout could help in three ways: by ranking regions better than the CNN, by recovering
+hotspots the CNN misses, or by adding information that complements the CNN score even when it
+ranks worse on its own. We test each on CNN-independent regions, across four VLM families, and
+under a CNN trained on different designs.
+
+\subsection{Discrimination and Calibration on CNN-Independent Regions}
+\label{sec:e1b}
+
+Table~\ref{tab:e1b} scores every reader on the same \EIbN{} label-argmax regions (base rate
+\EIbBase). The CNN peak reaches ROC-AUC \EIbCnnRocCI{} and PR-AUC \EIbCnnPrCI. No VLM readout
+comes close: the best is Qwen3-VL's self-ensemble at \ETwoQwenThreeEIbSeRocCI, and the primary
+reader's self-ensemble reaches \EIbSeRocCI; Gemma-3 is at chance. Self-ensembling improves the primary reader's ranking
+and calibration but does not change the ordering of readers relative to the CNN. The raw CNN
+score is poorly calibrated (ECE \EIbCnnEce) because it is not a probability; after the
+cross-fitted calibration of Section~\ref{sec:fusion} it is the best-calibrated readout we
+evaluate (Section~\ref{sec:e1d}).
+
+\begin{table}[t]
+\caption{Label-argmax regions ($n=\text{\EIbN}$, \EIbNpos{} hotspots). 95\% intervals from class-stratified
+bootstrap ($B=2{,}000$). The CNN row is the raw peak score shared by all families.}
+\label{tab:e1b}
+\begin{tabular}{llccc}
+\toprule
+Reader & Readout & ROC-AUC & PR-AUC & ECE \\
+\midrule
+CNN (RouteNet) & peak & \EIbCnnRocCI & \EIbCnnPrCI & \EIbCnnEceCI \\
+\midrule
+\multirow{2}{*}{Qwen2.5-VL-7B} & A1 & \EIbAoneRocCI & \EIbAonePrCI & \EIbAoneEceCI \\
+ & SE$\times$5 & \EIbSeRocCI & \EIbSePrCI & \EIbSeEceCI \\
+\multirow{2}{*}{InternVL3-9B} & A1 & \ETwoInternVLEIbAoneRocCI & \ETwoInternVLEIbAonePrCI & \ETwoInternVLEIbAoneEceCI \\
+ & SE$\times$5 & \ETwoInternVLEIbSeRocCI & \ETwoInternVLEIbSePrCI & \ETwoInternVLEIbSeEceCI \\
+\multirow{2}{*}{Gemma-3-12B} & A1 & \ETwoGemmaEIbAoneRocCI & \ETwoGemmaEIbAonePrCI & \ETwoGemmaEIbAoneEceCI \\
+ & SE$\times$5 & \ETwoGemmaEIbSeRocCI & \ETwoGemmaEIbSePrCI & \ETwoGemmaEIbSeEceCI \\
+\multirow{2}{*}{Qwen3-VL-8B} & A1 & \ETwoQwenThreeEIbAoneRocCI & \ETwoQwenThreeEIbAonePrCI & \ETwoQwenThreeEIbAoneEceCI \\
+ & SE$\times$5 & \ETwoQwenThreeEIbSeRocCI & \ETwoQwenThreeEIbSePrCI & \ETwoQwenThreeEIbSeEceCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Recovering CNN Misses}
+\label{sec:e1a}
+
+At the operating threshold 0.1, the CNN misses 234 of the 1,356 label-argmax hotspots. If a VLM
+saw evidence the CNN does not use, it should rank these H\_miss regions above CNN-negative clean
+regions. It does not (Table~\ref{tab:e1a}): the primary reader's AUC is \EIaAoneAucCI{} (A1) and
+\EIaSeAucCI{} (SE), indistinguishable from chance; the best family, InternVL3's single draw,
+reaches \ETwoInternVLEIaAoneAucCI, and Qwen3-VL ranks the missed hotspots \emph{below} clean regions
+(A1 \ETwoQwenThreeEIaAoneAucCI). The CNN's own sub-threshold score separates the same regions
+with AUC \EIaCnnAucCI. The misses are therefore a threshold choice rather than a blind spot: the CNN
+already ranks most of them above clean regions, and a lower threshold or a calibrated decision
+rule (Section~\ref{sec:q3}) recovers them without a VLM. Adding the VLM features to the CNN score on
+this set changes ROC-AUC by \EIaFusionDRocCI{} for the primary reader.
+
+\begin{table}[t]
+\caption{CNN-negative stratum of the label-argmax population: 234 CNN-missed hotspots versus 468
+CNN-negative clean regions. ROC-AUC with class-stratified 95\% intervals.}
+\label{tab:e1a}
+\begin{tabular}{lcc}
+\toprule
+Reader & A1 & SE$\times$5 \\
+\midrule
+CNN sub-threshold score & \multicolumn{2}{c}{\EIaCnnAucCI} \\
+Qwen2.5-VL-7B & \EIaAoneAucCI & \EIaSeAucCI \\
+InternVL3-9B & \ETwoInternVLEIaAoneAucCI & \ETwoInternVLEIaSeAucCI \\
+Gemma-3-12B & \ETwoGemmaEIaAoneAucCI & \ETwoGemmaEIaSeAucCI \\
+Qwen3-VL-8B & \ETwoQwenThreeEIaAoneAucCI & \ETwoQwenThreeEIaSeAucCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A natural objection is that the reader merely copies the CNN panel included in its image, so a
+weak CNN signal would make it weak too. We re-ran the primary reader on the same 702 regions with
+the CNN panel removed from the image. Discrimination stays at chance (A1 \EIaNoPanelAoneAucCI, SE
+\EIaNoPanelSeAucCI), and the paired changes relative to the full image, \EIaNoPanelAoneDCI{} (A1)
+and \EIaNoPanelSeDCI{} (SE), are within sampling uncertainty. The reader's failure on missed
+hotspots is therefore not inherited from the CNN panel: without it, the feature channels alone do
+not let the reader separate these regions either.
+
+\subsection{Complementarity: Fusion with the Calibrated CNN}
+\label{sec:e1c}
+
+A reader that ranks worse can still help if its errors are unrelated to the CNN's. The cross-fitted
+fusion of Section~\ref{sec:fusion} tests this directly (Figure~\ref{fig:q1}). On label-argmax regions, adding the primary
+reader's A1 and SE scores to the calibrated CNN changes ROC-AUC by \EIcDRocCI{} and PR-AUC by
+\EIcDPrCI{} (\EIcGroups{} design groups, cluster bootstrap). The other families give
+\ETwoInternVLEIcDRocCI{} (InternVL3), \ETwoGemmaEIcDRocCI{} (Gemma-3) and
+\ETwoQwenThreeEIcDRocCI{} (Qwen3-VL). All changes are below 0.002 in ROC-AUC; two intervals
+exclude zero, one a gain whose lower bound rounds to zero (primary reader) and one a loss
+(Qwen3-VL), and neither is practically meaningful against a calibrated CNN at \EIcCnnRoc.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_q1_readout_fusion.pdf}
+\caption{Summary of Q1 across VLM families and region populations. (a)~Standalone ROC-AUC (95\%
+bootstrap CIs) of RouteNet and each VLM family's five-sample self-ensemble on CNN-independent
+label-argmax regions (Section~\ref{sec:e1b}) and on the sub-threshold CNN-missed stratum
+(Section~\ref{sec:e1a}). (b)~Cross-fitted fusion gain ($\Delta$ROC-AUC, fused minus calibrated CNN,
+in units of $10^{-3}$; cluster bootstrap over design groups) across families, random regions and
+transferred RouteNets; the shaded band marks $\pm 0.002$.}
+\label{fig:q1}
+\end{figure}
+
+\subsection{Deployable Setting: Random Regions}
+\label{sec:e1d}
+
+Label-argmax placement favours strong, centred hotspots. On label- and CNN-free random regions
+(base rate \EIdBase), the readers show more ranking signal than on label-argmax regions (A1
+\EIdAoneRocCI, SE \EIdSeRocCI), plausibly because random regions include many empty areas that
+are easy to reject. The CNN, however, reaches \EIdCnnRocCI, and the gap in population-weighted PR-AUC is
+large (CNN \EIdCnnPrCI; SE \EIdSePrCI). After cross-fitted calibration the CNN has ECE
+\EIdCnnCfEceCI, against \EIdSeEceCI{} for the self-ensemble. Fusion changes ROC-AUC by
+\EIdFusedMinusCnnRocCI{} and population-weighted PR-AUC by \EIdFusedMinusCnnPrCI.
+
+\subsection{Design-Family Transfer}
+\label{sec:e3}
+
+The official split already tests the CNN on an unseen design. A stronger test retrains RouteNet
+with the official recipe (200,000 iterations) on one design family and evaluates on families it
+never saw, which also asks whether the VLM becomes useful when the CNN is weaker.
+
+\paragraph{CNN transfer} We train three folds, each with three training seeds: \emph{rev}
+(zero-riscy only, tested on RISCY and RISCY-FPU), \emph{lo\_riscy} (RISCY-FPU and zero-riscy,
+tested on RISCY) and \emph{lo\_fpu} (RISCY and zero-riscy, tested on RISCY-FPU), plus
+size-matched controls that subsample each lo fold to rev's 3,164 training patches while keeping
+family shares. Pixel-level exact AP, averaged over patches and seeds, is
+\EIIIRiscyRevAp{} (rev) and \EIIIRiscyFullAp{} (lo\_riscy) on RISCY, and \EIIIFpuRevAp{} and
+\EIIIFpuFullAp{} on RISCY-FPU. At equal training size, adding sibling-family data raises AP by
+\EIIIRiscyMatchedMinusRevApCI{} on RISCY and \EIIIFpuMatchedMinusRevApCI{} on RISCY-FPU (cluster
+bootstrap over 18 design groups per family, $B=5{,}000$), positive
+for every seed; the extra data of the full folds adds a smaller \EIIIRiscyFullMinusMatchedApCI{}
+and \EIIIFpuFullMinusMatchedApCI. Seed standard deviations of these contrasts are 0.004--0.015.
+The equal-size control changes family composition, so the effect is one of training on related
+designs; it cannot separate design similarity from training-set diversity. ROC changes are small
+(\EIIIRiscyMatchedMinusRevRocCI{} and \EIIIFpuMatchedMinusRevRocCI).
+
+\paragraph{VLM readout under a transferred CNN}
+\label{sec:e3readout}
+We then repeated the label-argmax readout of Section~\ref{sec:e1b} with the fold's own seed-42
+RouteNet driving both the CNN peak and the CNN\_prior panel of the image, following a protocol
+fixed before any result (Section~\ref{sec:prereg}). Regions are placed on the maximum of the
+radius-8 label box mean only, so every patch keeps the same region across folds. The rev fold, the
+cross-design test, is primary: \EIIIrRevN{} regions sampled from its 7,078 test patches (base rate
+\EIIIrRevBase). The lo folds reuse the subsets of these regions from their held-out family
+(\EIIIrLoRiscyN{} and \EIIIrLoFpuN), and we label them near in-distribution because RISCY-FPU
+contains RISCY. Table~\ref{tab:e3readout} gives the results.
+
+\begin{table}[t]
+\caption{VLM readout under a RouteNet retrained without the test family (Qwen2.5-VL-7B,
+label-argmax regions). Standalone ROC-AUC uses class-stratified bootstrap CIs ($B=2{,}000$).
+Cross-fitted fusion compares [CNN, SE, A1] against the same procedure on the CNN alone (cluster
+bootstrap over design groups). Sub-threshold rows score H\_miss versus C\_neg among regions with
+fold-CNN peak $<0.1$.}
+\label{tab:e3readout}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & rev (primary) & lo\_riscy & lo\_fpu \\
+\midrule
+Regions (positives) & \EIIIrRevN{} (\EIIIrRevPos) & \EIIIrLoRiscyN{} (\EIIIrLoRiscyPos) & \EIIIrLoFpuN{} (\EIIIrLoFpuPos) \\
+Standalone CNN peak ROC & \EIIIrRevCnnRocCI & \EIIIrLoRiscyCnnRocCI & \EIIIrLoFpuCnnRocCI \\
+Standalone A1 ROC & \EIIIrRevAoneRocCI & \EIIIrLoRiscyAoneRocCI & \EIIIrLoFpuAoneRocCI \\
+Standalone SE ROC & \EIIIrRevSeRocCI & \EIIIrLoRiscySeRocCI & \EIIIrLoFpuSeRocCI \\
+Fusion $\Delta$ROC (fused $-$ CNN) & \EIIIrRevFusionDRocCI & \EIIIrLoRiscyFusionDRocCI & \EIIIrLoFpuFusionDRocCI \\
+Fusion $\Delta$PR (fused $-$ CNN) & \EIIIrRevFusionDPrCI & \EIIIrLoRiscyFusionDPrCI & \EIIIrLoFpuFusionDPrCI \\
+Sub-threshold regions (H\_miss) & \EIIIrRevMissN{} (\EIIIrRevMissH) & \EIIIrLoRiscyMissN{} (\EIIIrLoRiscyMissH) & \EIIIrLoFpuMissN{} (\EIIIrLoFpuMissH) \\
+Sub-threshold CNN AUC & \EIIIrRevMissCnnAucCI & \EIIIrLoRiscyMissCnnAucCI & \EIIIrLoFpuMissCnnAucCI \\
+Sub-threshold SE AUC & \EIIIrRevMissSeAucCI & \EIIIrLoRiscyMissSeAucCI & \EIIIrLoFpuMissSeAucCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The primary fusion criterion required the lower 95\% bound of the fusion $\Delta$ROC
+to exceed zero. It does not in any fold: on rev the change is \EIIIrRevFusionDRocCI{} over
+\EIIIrRevGroups{} design groups, and fusion lowers PR-AUC by a margin of
+\EIIIrRevFusionDPr{} whose interval reaches zero only at its upper end. The readers keep the same
+position relative to the CNN as in distribution: on rev, SE reaches ROC-AUC
+\EIIIrRevSeRocCI{} against \EIIIrRevCnnRocCI{} for the transferred CNN, compared with
+\EIbSeRocCI{} against \EIbCnnRocCI{} in Section~\ref{sec:e1b}. Among regions the transferred CNN
+scores below 0.1, its own score separates missed hotspots from clean regions with AUC
+\EIIIrRevMissCnnAucCI, while A1 and SE stay near chance (\EIIIrRevMissAoneAucCI{} and
+\EIIIrRevMissSeAucCI).
+
+Two secondary checks bear on interpretation. First, on regions shared by rev and a lo fold
+only the CNN panel differs between the two images, yet the between-fold change in the reader's
+score does not track the change in CNN peak (Spearman $\rho$ for SE \EIIIrLoRiscyRhoSeCI{} on
+RISCY and \EIIIrLoFpuRhoSeCI{} on RISCY-FPU), and the reader's AUC does not differ between folds
+(SE \EIIIrLoRiscyPanelDSeCI{} and \EIIIrLoFpuPanelDSeCI). This agrees with the no-panel ablation
+of Section~\ref{sec:e1a}: the reader does not appear to use the CNN panel. The two fold CNNs score
+these regions similarly, so this check has limited power. Second, seeds 43 and 44 of each
+fold CNN reach region ROC-AUC between \EIIIrSeedRocMin{} and \EIIIrSeedRocMax{} on the same
+regions, so the CNN side does not depend on the seed used for the images.
+
+An important limit is that withholding a family lowers RouteNet's pixel-level AP but leaves its
+region-level ranking almost intact: on these label-argmax regions the transferred CNN's ROC-AUC
+(\EIIIrRevCnnRoc) is no lower than the in-distribution CNN's in Section~\ref{sec:e1b} (\EIbCnnRoc;
+different patches and base rates, so the comparison is descriptive). The experiment therefore tests the
+reader beside a CNN that has never seen the design family, but not beside a CNN that ranks regions
+poorly.

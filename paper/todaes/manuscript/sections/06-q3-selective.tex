@@ -1,0 +1,79 @@
+\section{Q3: Is a VLM Worth Consulting Where the CNN Is Unsure?}
+\label{sec:q3}
+
+Sections~\ref{sec:q1} and~\ref{sec:q2} compare readers over all regions. A VLM could still earn its
+cost if it is consulted only where the CNN is uncertain, which is also the most favourable setting
+for it. The selective-review analysis evaluates stored cross-fitted probabilities under two
+deployment workflows.
+
+\subsection{Workflows}
+
+Probabilities come from the cross-fitted models of Section~\ref{sec:fusion}: the calibrated CNN
+$p_c$ and the fused model $p_f$, each thresholded at 0.5. In \emph{human review} (workflow~A), a
+fraction $b$ of regions is sent to an engineer and counted as correct; the policy decides which.
+The CNN policy reviews the $b$ regions with the smallest $|p_c-0.5|$; the fused policy calls the VLM
+on every region and reviews the most uncertain under $p_f$; the cascade calls the VLM only on the
+$2b$ most CNN-uncertain regions and reviews the $b$ most uncertain among them under $p_f$; a random
+policy is the floor. In \emph{VLM replacement} (workflow~B), there is no engineer: inside the $b$ most
+CNN-uncertain regions, the fused decision replaces the CNN's. We report remaining errors and misses
+per 1,000 regions, the area under the error curve for $b\in[0,0.3]$, and AURC, with cluster
+bootstrap over design groups.
+
+\subsection{Results}
+
+On the deployable random-region population (Table~\ref{tab:e4} and Figure~\ref{fig:q3}), the calibrated CNN makes
+\EIVRandCnnErrZeroCI{} errors per 1,000 regions without review. Reviewing the 5\% most uncertain
+regions cuts this to \EIVRandCnnErrFiveCI, and 10\% to \EIVRandCnnErrTenCI; random review of 10\%
+leaves \EIVRandRandomErrTenCI. Consulting the VLM changes the remaining errors at a 5\% budget by
+\EIVRandDFusedErrFiveCI{} (fused) and \EIVRandDCascadeErrFiveCI{} (cascade), and AURC by
+\EIVRandDAurcCI{} ($\times10^{-3}$). Replacing the CNN's uncertain decisions by the fused decision
+changes errors by \EIVRandDReplaceErrFiveCI. On label-argmax regions, where hotspots are
+common and the CNN errs more often, point estimates favour the VLM slightly (fused,
+\EIVLabDFusedErrFiveCI{} errors at 5\%; AURC \EIVLabDAurcCI) but every interval includes zero, and
+the same holds for the other three families (Table~\ref{tab:e4fam}).
+
+\begin{table}[t]
+\caption{Selective review on random regions (population base rate \EIdBase). Remaining errors per
+1,000 regions after reviewing a fraction $b$; cluster bootstrap over \EIdGroups{} design groups.}
+\label{tab:e4}
+\begin{tabular}{lccc}
+\toprule
+Policy & $b=0$ & $b=5\%$ & $b=10\%$ \\
+\midrule
+Calibrated CNN & \EIVRandCnnErrZeroCI & \EIVRandCnnErrFiveCI & \EIVRandCnnErrTenCI \\
+Fused (VLM on all) & \EIVRandFusedErrZeroCI & \EIVRandFusedErrFiveCI & \EIVRandFusedErrTenCI \\
+Random review & \EIVRandRandomErrZeroCI & \EIVRandRandomErrFiveCI & \EIVRandRandomErrTenCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_q3_selective_review.pdf}
+\caption{Selective review on deployable random regions (population base rate \EIdBase). Remaining
+(a)~total errors and (b)~missed hotspots per 1,000 regions across human review budget $b$; the
+shaded band shows the 95\% cluster-bootstrap interval of the calibrated CNN policy ($|p_c-0.5|$).}
+\label{fig:q3}
+\end{figure}
+
+\begin{table}[t]
+\caption{Selective review on label-argmax regions ($n=\text{\EIbN}$), by VLM family. The calibrated CNN
+leaves \EIVLabCnnErrZeroCI{} errors per 1,000 regions without review and \EIVLabCnnErrFiveCI{}
+after reviewing 5\%. Columns give the change from consulting the VLM (negative favours the VLM);
+AURC in units of $10^{-3}$. Cluster bootstrap over design groups.}
+\label{tab:e4fam}
+\begin{tabular}{lccc}
+\toprule
+VLM family & $\Delta$ errors, fused, $b=5\%$ & $\Delta$ errors, cascade, $b=5\%$ & $\Delta$AURC (fused) \\
+\midrule
+Qwen2.5-VL-7B & \EIVLabDFusedErrFiveCI & \EIVLabDCascadeErrFiveCI & \EIVLabDAurcCI \\
+InternVL3-9B & \EIVLabInternVLDFusedErrFiveCI & \EIVLabInternVLDCascadeErrFiveCI & \EIVLabInternVLDAurcCI \\
+Gemma-3-12B & \EIVLabGemmaDFusedErrFiveCI & \EIVLabGemmaDCascadeErrFiveCI & \EIVLabGemmaDAurcCI \\
+Qwen3-VL-8B & \EIVLabQwenThreeDFusedErrFiveCI & \EIVLabQwenThreeDCascadeErrFiveCI & \EIVLabQwenThreeDAurcCI \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The usable result is therefore the CNN's own uncertainty: ranking regions by $|p_c-0.5|$ concentrates
+errors so strongly that reviewing 10\% of regions removes about nine in ten of them, and no VLM
+variant we tested improves on that ordering.

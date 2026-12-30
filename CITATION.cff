@@ -1,28 +1,23 @@
 cff-version: 1.2.0
-message: "If you use this code or data, please cite the article and this archive."
-title: "VLM Readouts for DRC Hotspot Detection: code, prompts and results"
+message: "If you use this protocol, code, or archived outputs, please cite the article and this archive."
+title: "When Do Vision-Language Readers Help DRC Hotspot Screening? Protocol, Code, Prompts, and Cached Results"
 authors:
   - family-names: Lin
     given-names: Xushen
     affiliation: "College of Computer Science and Software Engineering, Hohai University"
     orcid: "https://orcid.org/0009-0008-8616-5346"
-  - family-names: Wang
-    given-names: Zhuoyi
-    affiliation: "College of Computer Science and Software Engineering, Hohai University"
-version: "1.2.3"
+version: "2.0.0"
 doi: "10.5281/zenodo.23206403"
 repository-code: "https://github.com/Joker-Xue/VLM-DRC-Readouts"
-date-released: "2026-10-13"
+date-released: "2026-12-31"
 license: MIT
-keywords: [design rule check, DRC hotspot, vision-language model, multi-agent debate, calibration, selective prediction, CircuitNet]
+keywords: [DRC hotspot prediction, vision-language models, calibration, selective prediction, multi-agent debate, CircuitNet]
 preferred-citation:
   type: article
-  title: "Vision-Language Readouts for DRC Hotspot Detection: A Calibrated CNN Baseline and a Matched-Control Test of Multi-Agent Debate"
+  title: "When Do Vision-Language Readers Help DRC Hotspot Screening? A Controlled Evaluation Against a Calibrated CNN"
   authors:
     - family-names: Lin
       given-names: Xushen
-    - family-names: Wang
-      given-names: Zhuoyi
-  journal: "IEEE Access"
-  year: 2026
+  journal: "ACM Transactions on Design Automation of Electronic Systems"
+  year: 2027
   notes: "Submitted"

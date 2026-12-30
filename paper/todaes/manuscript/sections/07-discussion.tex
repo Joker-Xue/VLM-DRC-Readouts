@@ -1,0 +1,65 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Why the VLM adds nothing here} Three properties of the setting make a null result
+unsurprising in hindsight, although none of them was decisive in advance. First, the reader sees
+no information the CNN lacks: its image is a colour-mapped rendering of the same nine
+preprocessed CircuitNet channels that RouteNet reads as exact values at full resolution, plus the
+CNN's own map. Because the channels are normalised per patch, neither reader can recover absolute
+magnitudes across patches, but the CNN can still use every pixel value, whereas the reader must
+estimate intensities from colour. Second, RouteNet is trained against exactly the label we score, on
+thousands of patches, whereas the reader is a general-purpose model asked a question it was never
+trained on. Third, the reader does not appear to lean on the CNN panel: removing it leaves
+discrimination on missed hotspots unchanged (Section~\ref{sec:e1a}), so the reader is not a noisy
+copy of the CNN but an independent and weak one. Its somewhat higher ranking signal on random
+regions (Section~\ref{sec:e1d}) is consistent with separating empty from busy areas, which the CNN
+also does; fusion shows that this signal is already contained in the calibrated CNN score.
+
+\paragraph{What would change the conclusion} Our negative result is specific to frozen,
+prompted 7--12B VLMs reading rendered feature maps beside a CNN trained in-distribution. It would
+not transfer automatically to (i) VLMs fine-tuned on hotspot labels, which become learned
+predictors in their own right and should be compared with the CNN on that footing; (ii) inputs
+that the CNN does not see, such as layout geometry, design-rule decks or routing logs; (iii)
+designs and technology nodes far outside CircuitNet-N28; or (iv) settings where the CNN is weak or
+absent. The design-family transfer study (Section~\ref{sec:e3}) addresses the last of these within
+our benchmark: it withholds a design family from RouteNet and asks whether the reader then
+contributes. By the primary fusion criterion it does not: fusion changes ROC-AUC by
+\EIIIrRevFusionDRocCI{} on the cross-design fold and the readers' ranking is unchanged. Withholding
+a family, however, lowers RouteNet's pixel-level AP without lowering its region-level ranking, so
+this test covers a CNN that has not seen the design but not one that ranks regions poorly;
+condition (iv) in that stronger sense remains open. The
+protocol of Section~\ref{sec:protocol} applies unchanged to each of these settings, and we regard
+that as its main use: the conditions it enforces---CNN-independent regions, a calibrated reference
+and a fusion test that isolates the added reader---are those under which a positive claim would be
+credible.
+
+\paragraph{Threats to validity}
+\emph{Benchmark.} All results come from one benchmark and one node (CircuitNet-N28) with three
+RISC-V design families; the label is a DRC-violation density map, and the hotspot threshold and
+region radius are fixed choices. \emph{Readers.} Single-reader and self-ensemble runs
+(Sections~\ref{sec:q1} and~\ref{sec:q3}) use 4-bit quantised models on one local runtime, while the
+matched-control debate (Section~\ref{sec:q2}) runs all four 7--12B families in unquantised
+\texttt{bfloat16} on CUDA and pairs three of them against completed 4-bit MLX runs
+($3\times 2{,}000$ regions). Full precision removes model-specific threshold compression and allows
+Qwen3-VL-8B to reach \DebQwenThreeHRoundOneRoc{} round-1 ROC-AUC on CNN candidates with zero
+fallback abstentions, yet it remains well below RouteNet (\DebCnnRoc{} on the same candidates) and
+communication still never helps; testing whether \texttt{bfloat16} changes single-reader fusion on
+CNN-independent regions and evaluating larger or proprietary models remain open. \emph{Prompt.} The observation-first prompt was fixed before the
+main runs and contains no base rate or numerical anchor; a different prompt could change absolute
+scores, but our conclusions rest on ranking and on fusion with a calibrated reference, which are
+insensitive to monotone shifts in the reader's scale. \emph{Region placement.} Label-argmax
+placement uses labels and is not deployable; random regions remove this dependence at the cost of
+a low base rate, and the two populations agree. \emph{Statistics.} Intervals are nominal and,
+beyond the primary contrasts, not adjusted for multiplicity. The cluster bootstrap
+resamples 16--18 design groups per family, few enough that interval coverage may fall below the
+nominal level; we therefore read intervals whose bound lies near zero as inconclusive rather than
+as evidence of an effect.
+
+\paragraph{Practical guidance} For a team considering a VLM beside a learned hotspot predictor,
+our results suggest an order of work. Calibrate the CNN first, with cross-fitting over design
+groups; a calibrated score is both the right reference for any added reader and, by itself, a
+useful decision tool. Allocate engineering review by the calibrated CNN's uncertainty, which here
+removes about nine in ten errors at a 10\% budget. Evaluate any added reader on regions the CNN
+did not choose, against the calibrated CNN rather than the raw score, and through a fusion test
+rather than a side-by-side comparison of AUCs. Credit agent communication only against a control
+that holds the number of calls, rounds and decoding settings fixed.

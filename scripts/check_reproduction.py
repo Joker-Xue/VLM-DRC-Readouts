@@ -1,44 +1,32 @@
-"""Compare recomputed outputs with the archived reference outputs, value by value."""
-import json
-import sys
+"""Verify that regenerated numbers.tex and vector figures match the archived reference outputs."""
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PAIRS = [("outputs/recomputed-metrics.json", "reference_outputs/recomputed-metrics.json"),
-         ("outputs/corrected-debate-evaluation.json", "reference_outputs/corrected-debate-evaluation.json")]
-FIGURES = ["fig1_system_overview", "fig3_perception_scale", "fig4_prompt_sensitivity", "fig5_corrected_debate",
-           "fig5_debate_failure", "fig6_ece_calibration", "fig7_risk_coverage", "fig8_bootstrap_forest",
-           "fig10_reliability_diagram", "fig11_performance_vs_calls", "fig9_cross_design_convergence"]
-
-
-def flatten(value, path=""):
-    if isinstance(value, dict):
-        for key, item in value.items():
-            yield from flatten(item, f"{path}/{key}")
-    elif isinstance(value, list) and value and isinstance(value[0], (dict, list)):
-        for index, item in enumerate(value):
-            yield from flatten(item, f"{path}[{index}]")
-    else:
-        yield path, value
+GEN_NUM = ROOT / "paper/todaes/manuscript/numbers.tex"
+REF_NUM = ROOT / "reference_outputs/numbers.tex"
+FIG_DIR = ROOT / "paper/todaes/manuscript/figures"
+FIGS = [
+    "fig1_protocol_overview",
+    "fig2_q1_readout_fusion",
+    "fig3_q2_debate",
+    "fig4_q3_selective_review",
+    "fig5_rendered_hmiss",
+]
 
 
 def main() -> None:
-    failures, total = 0, 0
-    for new, ref in PAIRS:
-        a = dict(flatten(json.loads((ROOT / new).read_text())))
-        b = dict(flatten(json.loads((ROOT / ref).read_text())))
-        differing = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
-        total += len(b)
-        failures += len(differing)
-        print(f"{new}: {len(b)} values, {len(differing)} differ")
-        for key in differing[:10]:
-            print(f"   {key}: {a.get(key)!r} != {b.get(key)!r}")
-    missing = [f for f in FIGURES if not (ROOT / "figures/out" / f"{f}.png").exists()]
+    gen_lines = [l for l in GEN_NUM.read_text().splitlines() if l.startswith("\\newcommand")]
+    ref_lines = [l for l in REF_NUM.read_text().splitlines() if l.startswith("\\newcommand")]
+    if gen_lines != ref_lines:
+        diffs = [i for i, (a, b) in enumerate(zip(gen_lines, ref_lines)) if a != b]
+        print(f"Mismatch in numbers.tex: {len(diffs)} differing macros (gen={len(gen_lines)}, ref={len(ref_lines)})")
+        sys.exit(1)
+    missing = [f for f in FIGS if not (FIG_DIR / f"{f}.pdf").exists() or not (FIG_DIR / f"{f}.png").exists()]
     if missing:
-        print("missing figures:", ", ".join(missing))
-    if failures or missing:
-        sys.exit("REPRODUCTION FAILED")
-    print(f"REPRODUCTION OK: {total} values identical; {len(FIGURES)} figures regenerated in figures/out/")
+        print("Missing regenerated figures:", ", ".join(missing))
+        sys.exit(1)
+    print(f"REPRODUCTION OK: {len(ref_lines)} LaTeX macros identical; {len(FIGS)} vector PDF/PNG figures regenerated.")
 
 
 if __name__ == "__main__":

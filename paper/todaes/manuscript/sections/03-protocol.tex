@@ -1,0 +1,119 @@
+\section{Evaluation Protocol}
+\label{sec:protocol}
+
+The protocol fixes the data, the CNN front end, the region populations, the readers and the
+statistics before any comparison is made, so that every readout is scored on identical regions
+against an identical reference. Section~\ref{sec:q1} asks whether a VLM readout carries
+information beyond the CNN, Section~\ref{sec:q2} whether communication among VLM agents helps,
+and Section~\ref{sec:q3} whether a VLM is worth consulting where the CNN is uncertain.
+
+\subsection{Data and CNN Front End}
+\label{sec:data}
+
+We use CircuitNet-N28~\cite{chai2022circuitnet}. Each patch is a $256\times256$ grid with nine
+feature channels (macro blockage, cell density, three RUDY wiring-demand maps and four
+congestion-overflow maps from early and final global routing, horizontal and vertical) and a
+DRC-violation density label. The official split trains on 7,078 patches of the RISCY and
+RISCY-FPU designs and tests on 3,164 patches of zero-riscy, so the test set is already
+cross-design relative to the CNN's training data.
+
+The CNN is CircuitNet's pretrained RouteNet~\cite{xie2018routenet}, used without fine-tuning
+except in the design-family transfer study (Section~\ref{sec:e3}), where we retrain it from
+scratch with the official recipe. It maps the nine channels of a full patch to a hotspot map in
+$[0,1]$. A \emph{region} is a $17\times17$ box (radius 8); its \emph{label strength} is the mean
+label inside the box (clipped at patch borders for random and CNN-argmax regions, and computed over
+an edge-replicated padded patch when locating label-argmax regions), and the region is a hotspot
+when the strength exceeds 0.005. The scalar CNN score of a region is the peak of the hotspot map
+inside the clipped box.
+
+\subsection{Region Populations}
+\label{sec:regions}
+
+Where a region is placed decides what a readout can be credited with. A reader evaluated only at
+CNN-chosen locations cannot show that it finds what the CNN misses. We therefore use three
+populations, each built once and shared by every readout.
+
+\begin{description}
+\item[Label-argmax.] One region per test patch, centred on the maximum of a radius-8 edge-padded
+box mean of the label map. Placement uses the
+label and is not deployable; it is CNN-independent, so CNN misses appear in it at their natural
+rate. Strata are defined by the CNN score at the paper's operating threshold 0.1: CNN-missed
+hotspots (H\_miss, 234 of 1,356 hotspots), CNN-negative clean regions (C\_neg), CNN hits and CNN
+false positives. Readouts are scored on a label-strength-stratified sample of \EIbN{} regions
+(\EIbNpos{} hotspots) and, for the miss analysis, on all 234 H\_miss regions against 468 C\_neg
+regions drawn at random (seed 42).
+\item[Random.] Four region centres per test patch drawn uniformly from (seed, patch id) only,
+giving 12,656 regions whose placement uses neither labels nor the CNN; 658 are hotspots (base
+rate \EIdBase{}). Because hotspots are rare, we score a case--control sample of \EIdNpos{}
+hotspots and 500 clean regions ($n=\text{\EIdN}$) drawn uniformly within each class. ROC-AUC is
+unaffected by within-class sampling; prevalence-dependent metrics---average precision (PR-AUC),
+expected calibration error (ECE) and error counts---are re-weighted
+to the population base rate with the stored sampling weights. This is the deployable setting
+and the primary population for Section~\ref{sec:q3}.
+\item[CNN-argmax.] One region per patch at the maximum of a radius-8 box mean of the CNN map, the
+candidate rule of a CNN-first pipeline. The matched-control debate study (Section~\ref{sec:q2}) uses
+2,000 such test regions (\DebNpos{} hotspots); conclusions there are conditional on CNN
+candidates.
+\end{description}
+
+\subsection{Readers}
+\label{sec:readers}
+
+All readers are frozen and never see labels. The single-reader and self-ensemble evaluations
+(Sections~\ref{sec:q1} and~\ref{sec:q3}) run locally in 4-bit precision through MLX-VLM on one
+Apple-silicon machine (MLX 0.31.2, MLX-VLM 0.6.3). The primary reader is
+Qwen2.5-VL-7B-Instruct~\cite{bai2025qwen25vl}. Three further families test whether conclusions
+depend on the checkpoint: InternVL3-9B~\cite{zhu2025internvl3}, Gemma-3-12B~\cite{gemma2025gemma3}
+and Qwen3-VL-8B~\cite{qwen2025qwen3vl}, all on the same images, prompt and decoding settings.
+The matched-control debate (Section~\ref{sec:q2}) runs all four families under the same frozen
+protocol in unquantised \texttt{bfloat16} precision through vLLM on one NVIDIA A100 GPU, paired
+against three completed 4-bit MLX debate runs ($n=2{,}000$ each) to test sensitivity to
+quantisation and runtime.
+
+Each reader receives one rendered image of the region: the nine channels and the CNN hotspot map
+as full-patch panels with the region boxed, plus zoomed crops (Appendix~\ref{app:prompts}). The
+observation-first prompt asks for a short observation and a probability $p_{\text{hotspot}}$; it
+contains no base rate or numerical anchor. We report two readouts: a single draw at temperature
+0.3 (A1) and the mean of five draws at temperature 0.5 (SE, self-ensemble~\cite{wang2023selfconsistency}).
+$p_{\text{hotspot}}$ is an elicited estimate, not a token probability; whether it behaves as a
+probability is an empirical question that the calibration metrics answer.
+
+\subsection{Calibrated CNN Reference and Fusion}
+\label{sec:fusion}
+
+A raw CNN score is a ranking, not a probability. The reference is therefore a \emph{calibrated}
+CNN: a logistic map of $\operatorname{logit}(s_{\text{CNN}})$ fitted by cross-fitting. Regions
+are grouped by design condition (design, variant, macro count and clock; 16 groups on zero-riscy,
+18 per family on RISCY and RISCY-FPU), and GroupKFold with five folds fits each map on four folds
+of groups and predicts the fifth, so no region is scored by a map that saw its own group. The
+\emph{fused} model adds the VLM features $\operatorname{logit}(\bar p_{\text{SE}})$ and
+$p_{\text{A1}}$ to the same procedure. The fused-minus-calibrated-CNN difference therefore
+isolates what the VLM adds, rather than what any recalibration of the CNN would add.
+
+\subsection{Metrics and Uncertainty}
+\label{sec:metrics}
+
+We report ROC-AUC, region-level average precision (PR-AUC; denoted AP for pixel-level maps in
+Section~\ref{sec:e3}) and 10-bin ECE~\cite{guo2017calibration}; for selective
+prediction~\cite{geifman2017selective}, the area
+under the risk--coverage curve (AURC) and remaining errors and misses per 1,000 regions after a
+review budget. Confidence intervals (CIs) are nominal 95\% percentile bootstrap intervals with seed
+42. When regions
+share design conditions, we resample whole groups (cluster bootstrap, $B=2{,}000$), because
+regions of one design condition are not independent; class-stratified region resampling is used
+only where it matches an earlier pre-specified analysis, and is labelled as such. Paired
+differences reuse the same resamples for both readouts.
+
+\subsection{Reproducibility and Data Availability}
+\label{sec:prereg}
+
+Region populations, prompts, decoding parameters, cross-fitting folds and primary contrasts were
+fixed prior to evaluation. Single-reader and self-ensemble runs cache each parsed JSON response
+under a SHA-256 key of the prompt, image path and model identifier alongside run-level prompt
+hashes and metadata; in the matched-control debate runs, every generation attempt is archived with
+its prompt, image byte SHA-256, model identity, deterministic per-call seed, validation record and
+raw output text, together with the SHA-256 run manifest. Code, verbatim prompts, stored per-region
+predictions and reproduction scripts that regenerate all reported tables and figures without model
+re-inference are publicly available at \url{https://github.com/Joker-Xue/VLM-DRC-Readouts} and
+archived on Zenodo (\url{https://doi.org/10.5281/zenodo.23206403}). CircuitNet-N28 is publicly
+available from its original authors~\cite{chai2022circuitnet}.

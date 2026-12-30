@@ -1,0 +1,71 @@
+\section{Introduction}
+\label{sec:intro}
+
+Design rule check (DRC) hotspot prediction estimates, from placement and global-routing features,
+where detailed routing is likely to leave violations, so that engineers can act before sign-off.
+Convolutional networks (CNNs) such as RouteNet~\cite{xie2018routenet}, trained on open benchmarks such as
+CircuitNet~\cite{chai2022circuitnet}, rank such regions well. Vision-language models (VLMs) offer a
+different kind of reader: they can inspect rendered feature maps, state an observation and return a
+risk estimate, and they can be combined through repeated sampling or multi-agent debate. Several
+electronic design automation (EDA) studies now place language and vision-language models inside physical-design
+workflows~\cite{wu2024chateda,pan2025survey,tsai2025multimodal}. Whether a VLM reader adds anything
+to the CNN it would sit beside, however, has not been measured under conditions that would show it.
+
+Three conditions matter. First, the VLM must be scored where it could find what the CNN misses;
+evaluating it only at CNN-chosen candidates cannot show this. Second, its contribution must be
+measured against a CNN whose scores have been calibrated, since a raw CNN score is not a probability
+and almost any added feature improves an uncalibrated baseline. Third, any benefit attributed to
+agent communication must survive a control that holds the number of calls, rounds and decoding
+settings fixed, because aggregating more samples already improves a stochastic reader.
+
+We build an evaluation protocol around these conditions (Figure~\ref{fig:overview}) and use it to
+ask three questions on CircuitNet-N28:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_protocol_overview.pdf}
+\caption{Overview of the evaluation protocol on CircuitNet-N28. Cross-fitted out-of-fold
+calibration turns RouteNet scores into an unconfounded reference $p_c$, against which four frozen
+VLM families are tested across three shared region populations on added information (Q1),
+matched-control multi-agent communication (Q2), and fixed-budget selective review (Q3).}
+\label{fig:overview}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Does a VLM readout carry information beyond the CNN?} On CNN-independent and
+deployable random regions, across four VLM families, against a cross-fitted calibrated CNN, and
+under RouteNet models retrained on different design families (Section~\ref{sec:q1}).
+\item \textbf{Does communication among VLM agents help?} With a matched-control protocol whose two
+branches differ only in whether peer reports are visible (Section~\ref{sec:q2}).
+\item \textbf{Is a VLM worth consulting where the CNN is uncertain?} In a selective-review workflow
+with a fixed human-review budget (Section~\ref{sec:q3}).
+\end{enumerate}
+
+\paragraph{Findings} The answers are negative on the VLM side and constructive on the CNN side. No
+VLM readout approaches the CNN in ranking (best area under the receiver operating characteristic
+curve, ROC-AUC, \ETwoQwenThreeEIbSeRoc{} against \EIbCnnRoc{}
+on label-argmax regions); none recovers the hotspots the CNN misses, which the CNN's own
+sub-threshold score already ranks with AUC \EIaCnnAuc; and adding VLM scores to the calibrated CNN
+changes ROC-AUC by less than 0.002 for every family. In multi-agent debate across all four families
+in full precision, communication never improved ranking or selective risk over revision without
+communication, lowering ROC-AUC in two families and worsening calibration in the primary reader. In
+selective review, ranking regions by the calibrated CNN's own uncertainty removes about nine in ten
+errors at a 10\% review budget, and consulting a VLM does not improve on it.
+
+\paragraph{Contributions}
+\begin{itemize}
+\item A reusable evaluation protocol for adding a reader to a learned hotspot predictor:
+CNN-independent and label-free region populations, a cross-fitted calibrated reference, fusion
+tests that isolate the added reader, and cluster bootstrap over design conditions.
+\item Evidence, across four VLM families and three region populations, that VLM readouts of rendered
+CircuitNet features add no practically meaningful information to a calibrated RouteNet, including on
+the hotspots RouteNet misses.
+\item A matched-control test of multi-agent debate that isolates communication, replicated across
+all four model families in full precision and paired against 4-bit quantisation across three
+families.
+\item A design-family transfer study of RouteNet with size-matched controls and three training seeds,
+together with a controlled test of the VLM reader beside the transferred CNNs.
+\item A positive, deployable result: the calibrated CNN's uncertainty ordering is an effective
+review-allocation rule.
+\end{itemize}
+All prompts, cached model outputs, evaluation manifests and analysis scripts are publicly archived.
