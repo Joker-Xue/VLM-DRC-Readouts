@@ -1,8 +1,8 @@
 # When Do Vision-Language Readers Help DRC Hotspot Screening? — Protocol, Code, Prompts, and Results
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23206403.svg)](https://doi.org/10.5281/zenodo.23206403)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23206402.svg)](https://doi.org/10.5281/zenodo.23206402)
 
-This repository (v2.0.0) accompanies the article:
+This repository (v2.0.0, Zenodo version DOI: [10.5281/zenodo.25802134](https://doi.org/10.5281/zenodo.25802134)) accompanies the article:
 
 > Xushen Lin, *"When Do Vision-Language Readers Help DRC Hotspot Screening? A Controlled Evaluation Against a Calibrated CNN,"* submitted to *ACM Transactions on Design Automation of Electronic Systems (TODAES)*.
 
